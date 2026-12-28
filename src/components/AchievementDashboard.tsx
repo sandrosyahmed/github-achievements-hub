@@ -17,6 +17,7 @@ import { fetchGitHubProfileReport } from "@/lib/github-api";
 import { generateAchievementsMarkdown } from "@/lib/markdown-export";
 import type { ProfileAchievementReport } from "@/types/github";
 import { AchievementCard } from "./AchievementCard";
+import { AchievementPlaybook } from "./AchievementPlaybook";
 
 const DEFAULT_USERNAME = "sandrosyahmed";
 
@@ -51,11 +52,20 @@ export function AchievementDashboard() {
   }, []);
 
   useEffect(() => {
-    void loadProfile(DEFAULT_USERNAME);
+    const params = new URLSearchParams(window.location.search);
+    const initialUser = params.get("user")?.trim() || DEFAULT_USERNAME;
+    setQuery(initialUser);
+    void loadProfile(initialUser);
   }, [loadProfile]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const cleaned = query.trim().replace(/^@/, "");
+    if (cleaned) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("user", cleaned);
+      window.history.replaceState({}, "", url.toString());
+    }
     void loadProfile(query);
   };
 
@@ -306,6 +316,8 @@ export function AchievementDashboard() {
               {generateAchievementsMarkdown(report)}
             </pre>
           </section>
+
+          <AchievementPlaybook />
         </div>
       )}
     </div>
