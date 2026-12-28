@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
+  Check,
+  Copy,
   ExternalLink,
   GitFork,
   GitPullRequest,
@@ -12,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { fetchGitHubProfileReport } from "@/lib/github-api";
+import { generateAchievementsMarkdown } from "@/lib/markdown-export";
 import type { ProfileAchievementReport } from "@/types/github";
 import { AchievementCard } from "./AchievementCard";
 
@@ -22,6 +25,14 @@ export function AchievementDashboard() {
   const [report, setReport] = useState<ProfileAchievementReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyMarkdown = async () => {
+    if (!report) return;
+    await navigator.clipboard.writeText(generateAchievementsMarkdown(report));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const loadProfile = useCallback(async (username: string) => {
     setLoading(true);
@@ -260,6 +271,40 @@ export function AchievementDashboard() {
                 )}
               </div>
             </div>
+          </section>
+
+          {/* README Markdown Export */}
+          <section className="rounded-2xl border border-slate-800 bg-[#161b22] p-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-lg font-semibold text-white">
+                  Profile README Markdown Export
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Copy this summary directly into your GitHub profile README.md.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyMarkdown}
+                className="inline-flex items-center gap-2 self-start rounded-lg border border-slate-700 bg-[#0d1117] px-3.5 py-2 text-xs font-medium text-slate-200 transition-colors hover:border-emerald-500 hover:text-white sm:self-center"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-400" />
+                    Copied!
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    Copy Markdown
+                  </>
+                )}
+              </button>
+            </div>
+            <pre className="mt-4 overflow-x-auto rounded-xl border border-slate-800 bg-[#0d1117] p-4 text-xs leading-relaxed text-slate-300">
+              {generateAchievementsMarkdown(report)}
+            </pre>
           </section>
         </div>
       )}
